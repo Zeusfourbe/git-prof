@@ -12,6 +12,8 @@ use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\Routing\Attribute\Route;
+use App\Security\Voter\CoasterVoter;
+use Symfony\Component\Security\Http\Attribute\IsGranted;
 
 class CoasterController extends AbstractController
 {
@@ -35,9 +37,11 @@ class CoasterController extends AbstractController
     }
 
     #[Route('/coaster/new', name: 'coaster_new', methods: ['GET', 'POST'])]
+    #[IsGranted('ROLE_USER')]
     public function new(Request $request, EntityManagerInterface $em): Response
     {
         $coaster = new Coaster();
+        $coaster->setAuthor($this->getUser());
         $form = $this->createForm(CoasterType::class, $coaster);
 
         $form->handleRequest($request);
@@ -55,8 +59,10 @@ class CoasterController extends AbstractController
     }
 
     #[Route('/coaster/{id}/edit', name: 'coaster_edit', methods: ['GET', 'POST'])]
+    #[IsGranted('ROLE_USER')]
     public function edit(Request $request, Coaster $coaster, EntityManagerInterface $em): Response
     {
+        $this->denyAccessUnlessGranted(CoasterVoter::EDIT, $coaster);
         $form = $this->createForm(CoasterType::class, $coaster);
 
         $form->handleRequest($request);
@@ -74,8 +80,10 @@ class CoasterController extends AbstractController
     }
 
     #[Route('/coaster/{id}/delete', name: 'coaster_delete', methods: ['POST'])]
+    #[IsGranted('ROLE_USER')]
     public function delete(Request $request, Coaster $coaster, EntityManagerInterface $em): Response
     {
+        $this->denyAccessUnlessGranted(CoasterVoter::EDIT, $coaster);
         if ($this->isCsrfTokenValid('delete'.$coaster->getId(), $request->request->get('_token'))) {
             $em->remove($coaster);
             $em->flush();

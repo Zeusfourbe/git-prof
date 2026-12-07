@@ -14,6 +14,7 @@
                 {{ form_row(form.maxSpeed) }}
                 {{ form_row(form.length) }}
                 {{ form_row(form.maxHeight) }}
+                {% if form.published is defined %}{{ form_row(form.published) }}{% endif %}
                 <label class="label cursor-pointer justify-start gap-3">
                     {{ form_widget(form.operating) }}
                     <span class="label-text">En service</span>

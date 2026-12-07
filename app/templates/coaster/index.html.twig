@@ -68,11 +68,13 @@
                             {% endif %}
                         </td>
                         <td class="text-right space-x-2">
+                            {% if is_granted('ROLE_USER') %}
                             <a href="{{ path('coaster_edit', {id: coaster.id}) }}" class="btn btn-sm btn-secondary">Modifier</a>
                             <form method="post" action="{{ path('coaster_delete', {id: coaster.id}) }}" class="inline" onsubmit="return confirm('Supprimer ce Coaster ?');">
                                 <input type="hidden" name="_token" value="{{ csrf_token('delete' ~ coaster.id) }}">
                                 <button class="btn btn-sm btn-error" type="submit">Supprimer</button>
                             </form>
+                            {% endif %}
                         </td>
                     </tr>
                 {% else %}
